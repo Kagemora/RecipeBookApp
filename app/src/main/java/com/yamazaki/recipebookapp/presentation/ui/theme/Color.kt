@@ -1,4 +1,4 @@
-package com.yamazaki.recipebookapp.ui.theme
+package com.yamazaki.recipebookapp.presentation.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
