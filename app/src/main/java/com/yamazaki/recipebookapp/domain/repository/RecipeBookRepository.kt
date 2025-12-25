@@ -9,9 +9,9 @@ interface RecipeBookRepository {
 
     suspend fun searchRecipes(query: String): List<RecipePreview>
 
-    suspend fun getRecipeById(id: String): Recipe
+    suspend fun getRecipeById(id: String): Recipe?
 
-    suspend fun getRandomRecipe(): Recipe
+    suspend fun getRandomRecipe(): Recipe?
 
     suspend fun getCategories(): List<Category>
 

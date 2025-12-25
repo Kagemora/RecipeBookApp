@@ -7,19 +7,18 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class RecipeDetailDto(
     @SerialName("idMeal")
-    val id: String,
+    val id: String = "",
     @SerialName("strMeal")
-    val title: String,
+    val title: String = "",
     @SerialName("strMealThumb")
-    val imageUrl: String?,
+    val imageUrl: String = "",
     @SerialName("strCategory")
-    val category: String?,
+    val category: String = "",
     @SerialName("strArea")
-    val area: String?,
+    val area: String = "",
     @SerialName("strInstructions")
-    val instructions: String?,
+    val instructions: String = "",
 
-    // Ингредиенты и меры (1–20)
     @SerialName("strIngredient1")
     val ing1: String? = null,
     @SerialName("strMeasure1")
