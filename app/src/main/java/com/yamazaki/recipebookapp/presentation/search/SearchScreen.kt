@@ -5,10 +5,7 @@ package com.yamazaki.recipebookapp.presentation.search
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -19,43 +16,30 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Snackbar
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.yamazaki.recipebookapp.presentation.navigation.RecipeSource
 
 @Composable
-fun SearchScreen1(
+fun SearchScreen(
     modifier: Modifier = Modifier,
     onNavigateToSettings: () -> Unit,
-    onNavigateToRecipeDetail: (String) -> Unit,
+    onNavigateToRecipeDetail: (String, RecipeSource) -> Unit,
     viewModel: SearchViewModel = hiltViewModel()
 ) {
 
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
-
-
-//    LaunchedEffect(Unit) {
-//        viewModel.errorEvent.collect { message ->
-//            snackbarHostState.showSnackbar(message)
-//        }
-//    }
 
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier,
         topBar = {
             TopAppBar(
                 title = {
@@ -100,21 +84,8 @@ fun SearchScreen1(
 
                 }
             )
-        },
-        bottomBar = {
-
-        },
-        snackbarHost = {
-            SnackbarHost(snackbarHostState) { snackbarData ->
-                Snackbar(
-                    snackbarData = snackbarData,
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                    actionColor = MaterialTheme.colorScheme.primary
-                )
-            }
         }
-    ) { paddingValues ->
+    ) { innerPadding ->
 
         when (val currentState = state) {
             SearchState.Initial -> {
@@ -127,7 +98,7 @@ fun SearchScreen1(
 
             is SearchState.Content -> {
                 SearchScreenContent(
-                    paddingValues = paddingValues,
+                    innerPadding = innerPadding,
                     contentState = currentState,
                     onRefreshRandom = { viewModel.processCommand(SearchCommand.RefreshRandomRecipe) },
                     onCategoryClick = { category ->
@@ -144,16 +115,16 @@ fun SearchScreen1(
 @Composable
 fun SearchScreenContent(
     modifier: Modifier = Modifier,
-    paddingValues: PaddingValues,
+    innerPadding: PaddingValues,
     contentState: SearchState.Content,
     onRefreshRandom: () -> Unit,
     onCategoryClick: (String) -> Unit,
-    onRecipeClick: (String) -> Unit
+    onRecipeClick: (String, RecipeSource) -> Unit
 ) {
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .padding(paddingValues),
+            .padding(innerPadding),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -163,7 +134,7 @@ fun SearchScreenContent(
                     randomRecipe = recipe,
                     onClickRefresh = onRefreshRandom,
                     onClickRecipe = {
-                        onRecipeClick(recipe.id)
+                        onRecipeClick(recipe.id, RecipeSource.RANDOM)
                     }
                 )
             }
@@ -185,7 +156,7 @@ fun SearchScreenContent(
                 ) { recipe ->
                     SearchRecipePreviewCard(
                         recipe = recipe,
-                        onClick = { onRecipeClick(recipe.id) }
+                        onClick = { onRecipeClick(recipe.id, RecipeSource.SEARCH) }
                     )
                 }
             }
@@ -197,7 +168,7 @@ fun SearchScreenContent(
                 ) { recipe ->
                     SearchRecipePreviewCard(
                         recipe = recipe,
-                        onClick = { onRecipeClick(recipe.id) }
+                        onClick = { onRecipeClick(recipe.id, RecipeSource.CATEGORY) }
                     )
                 }
             }
@@ -214,7 +185,3 @@ private fun LoadingScreen() {
         CircularProgressIndicator()
     }
 }
-
-
-
-

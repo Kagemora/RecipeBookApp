@@ -15,9 +15,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.async
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -250,7 +248,7 @@ sealed interface SearchState {
             get() = searchQuery.isNotBlank()
 
         val shouldShowCategoryResults: Boolean
-            get() = selectedCategory != null
+            get() = selectedCategory != null && categoryRecipes.isNotEmpty()
 
     }
 }

@@ -1,6 +1,5 @@
 package com.yamazaki.recipebookapp.presentation.search
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,10 +30,10 @@ fun SearchRecipePreviewCard(
     onClick: () -> Unit
 ) {
     Card(
+        onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .height(120.dp)
-            .clickable(onClick = onClick),
+            .height(120.dp),
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
