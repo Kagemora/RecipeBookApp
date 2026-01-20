@@ -1,5 +1,8 @@
 package com.yamazaki.recipebookapp.di
 
+import android.content.Context
+import androidx.room.Room
+import com.yamazaki.recipebookapp.data.local.RecipeDatabase
 import com.yamazaki.recipebookapp.data.remote.RecipeBookApiService
 import com.yamazaki.recipebookapp.data.repository.RecipeBookRepositoryImpl
 import com.yamazaki.recipebookapp.domain.repository.RecipeBookRepository
@@ -7,6 +10,7 @@ import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -63,5 +67,25 @@ interface DataModule {
         ): RecipeBookApiService {
             return retrofit.create()
         }
+
+        @Provides
+        @Singleton
+        fun provideRecipeDatabase(
+            @ApplicationContext
+            context: Context
+        ): RecipeDatabase {
+            return Room.databaseBuilder(
+                context,
+                RecipeDatabase::class.java,
+                "recipe_database"
+            ).build()
+        }
+
+        @Provides
+        @Singleton
+        fun provideRecipeDao(
+            recipeDatabase: RecipeDatabase
+        ) = recipeDatabase.recipeDao()
+
     }
 }

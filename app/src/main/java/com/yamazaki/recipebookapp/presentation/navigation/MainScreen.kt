@@ -1,6 +1,6 @@
 package com.yamazaki.recipebookapp.presentation.navigation
 
-import androidx.compose.foundation.layout.padding
+import android.os.Bundle
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
@@ -13,7 +13,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -21,6 +20,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.yamazaki.recipebookapp.presentation.recipedetails.RecipeDetails
+import com.yamazaki.recipebookapp.presentation.recipedetails.RecipeDetailsScreen
 import com.yamazaki.recipebookapp.presentation.search.SearchScreen
 
 
@@ -104,6 +105,7 @@ fun MainScreen(
             navController = navController,
             startDestination = Screen.Search.route
         ) {
+
             composable(Screen.Search.route) {
                 SearchScreen(
                     onNavigateToSettings = {
@@ -114,14 +116,23 @@ fun MainScreen(
                     }
                 )
             }
+
             composable(Screen.Favourites.route) {
 
             }
+
             composable(Screen.Settings.route) {
 
             }
-            composable(Screen.RecipeDetail.route) {
 
+            composable(Screen.RecipeDetail.route) {
+                val recipeId = Screen.RecipeDetail.getRecipeId(it.arguments)
+                RecipeDetailsScreen(
+                    recipeId = recipeId,
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    }
+                )
             }
         }
     }
@@ -133,12 +144,18 @@ sealed class Screen(val route: String) {
     data object Favourites : Screen("favourites")
 
     data object RecipeDetail : Screen(
-        "recipe_details/{recipeId}/{source}"
+        "recipe_details/{recipe_Id}/{source}"
     ) {
+        const val ARG_RECIPE_ID = "recipe_Id"
+
         fun createRoute(
             recipeId: String,
             source: RecipeSource
         ) = "recipe_details/$recipeId/${source.name}"
+
+        fun getRecipeId(arguments: Bundle?): String {
+            return arguments?.getString(ARG_RECIPE_ID) ?: "0"
+        }
     }
 }
 

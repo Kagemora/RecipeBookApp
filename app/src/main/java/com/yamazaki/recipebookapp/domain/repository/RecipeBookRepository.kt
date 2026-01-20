@@ -21,6 +21,10 @@ interface RecipeBookRepository {
 
     suspend fun removeFromFavorites(id: String)
 
-    fun getFavoriteRecipes(): Flow<List<Recipe>>
+    suspend fun getFavoriteRecipeById(id: String): Recipe?
+
+    fun getFavoriteRecipes(): Flow<List<RecipePreview>>
+
+    fun isFavourite(id: String): Flow<Boolean>
 
 }
