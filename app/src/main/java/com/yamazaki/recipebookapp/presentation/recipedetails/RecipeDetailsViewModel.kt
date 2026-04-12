@@ -8,6 +8,7 @@ import com.yamazaki.recipebookapp.domain.usecase.local.GetFavoriteRecipeByIdUseC
 import com.yamazaki.recipebookapp.domain.usecase.local.IsFavoriteRecipeUseCase
 import com.yamazaki.recipebookapp.domain.usecase.local.RemoveFromFavoritesRecipeUseCase
 import com.yamazaki.recipebookapp.domain.usecase.remote.GetRecipeByIdUseCase
+import com.yamazaki.recipebookapp.presentation.navigation.RecipeSource
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -26,9 +27,9 @@ class RecipeDetailsViewModel @AssistedInject constructor(
     private val addToFavoritesRecipeUseCase: AddToFavoritesRecipeUseCase,
     private val removeFromFavoritesRecipeUseCase: RemoveFromFavoritesRecipeUseCase,
     private val isFavoriteRecipeUseCase: IsFavoriteRecipeUseCase,
-    @Assisted(RECIPE_ID_KEY) private val recipeId: String
+    @Assisted(RECIPE_ID_KEY) private val recipeId: String,
+    @Assisted(SOURCE_KEY) private val source: RecipeSource
 ) : ViewModel() {
-
 
     private val _recipeState = MutableStateFlow<Recipe?>(null)
     private val _isFavouriteState = isFavoriteRecipeUseCase(recipeId)
@@ -51,18 +52,21 @@ class RecipeDetailsViewModel @AssistedInject constructor(
 
     private fun loadRecipe() {
         viewModelScope.launch {
-            val recipe = getFavoriteRecipeByIdUseCase(recipeId)
-                ?: getRecipeByIdUseCase(recipeId)
-
-            _recipeState.update {
-                recipe
+            val recipe = when (source) {
+                RecipeSource.FAVORITES -> {
+                    getFavoriteRecipeByIdUseCase(recipeId)
+                }
+                else -> {
+                    getFavoriteRecipeByIdUseCase(recipeId)
+                        ?: getRecipeByIdUseCase(recipeId)
+                }
             }
+            _recipeState.update { recipe }
         }
     }
 
     fun toggleFavourite() {
         val currentState = state.value
-
         if (currentState !is RecipeDetailsState.Content) return
 
         viewModelScope.launch {
@@ -76,14 +80,15 @@ class RecipeDetailsViewModel @AssistedInject constructor(
 
     companion object {
         const val RECIPE_ID_KEY = "recipeId"
+        const val SOURCE_KEY = "source"  // ← добавляем
     }
 
     @AssistedFactory
     interface Factory {
         fun created(
-            @Assisted(RECIPE_ID_KEY) recipeId: String
+            @Assisted(RECIPE_ID_KEY) recipeId: String,
+            @Assisted(SOURCE_KEY) source: RecipeSource  // ← добавляем
         ): RecipeDetailsViewModel
-
     }
 }
 

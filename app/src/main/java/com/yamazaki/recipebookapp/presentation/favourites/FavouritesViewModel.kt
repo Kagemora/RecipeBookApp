@@ -28,7 +28,11 @@ class FavouritesViewModel @Inject constructor(
         getFavoriteRecipesUseCase()
             .onEach { recipes ->
                 _state.update {
-                    FavoritesState.Success(recipes)
+                    if (recipes.isEmpty()) {
+                        FavoritesState.Empty
+                    } else {
+                        FavoritesState.Success(recipes)
+                    }
                 }
             }
             .launchIn(viewModelScope)
@@ -37,5 +41,6 @@ class FavouritesViewModel @Inject constructor(
 
 sealed interface FavoritesState {
     data object Loading : FavoritesState
+    data object Empty : FavoritesState
     data class Success(val recipes: List<RecipePreview>) : FavoritesState
 }

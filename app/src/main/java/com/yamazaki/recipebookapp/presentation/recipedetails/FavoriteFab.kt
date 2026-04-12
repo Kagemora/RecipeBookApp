@@ -1,8 +1,10 @@
 package com.yamazaki.recipebookapp.presentation.recipedetails
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -25,27 +27,25 @@ fun FavoriteFab(
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer
     ) {
-        AnimatedVisibility(
-            visible = isFavorite,
-            enter = fadeIn(),
-            exit = fadeOut()
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Favorite,
-                contentDescription = "Удалить из избранного",
-                tint = Color.Red
-            )
-        }
-
-        AnimatedVisibility(
-            visible = !isFavorite,
-            enter = fadeIn(),
-            exit = fadeOut()
-        ) {
-            Icon(
-                imageVector = Icons.Filled.FavoriteBorder,
-                contentDescription = "Добавить в избранное"
-            )
+        AnimatedContent(
+            targetState = isFavorite,
+            transitionSpec = {
+                fadeIn() togetherWith fadeOut()
+            },
+            label = "favourite_icon_animation"
+        ) { favorite ->
+            if (favorite) {
+                Icon(
+                    imageVector = Icons.Filled.Favorite,
+                    contentDescription = "Удалить из избранного",
+                    tint = MaterialTheme.colorScheme.error
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Filled.FavoriteBorder,
+                    contentDescription = "Добавить в избранное"
+                )
+            }
         }
     }
 }

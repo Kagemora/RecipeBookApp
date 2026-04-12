@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.yamazaki.recipebookapp.presentation.recipedetails
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -17,15 +18,17 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yamazaki.recipebookapp.domain.entity.Recipe
+import com.yamazaki.recipebookapp.presentation.navigation.RecipeSource
 
 
 @Composable
 fun RecipeDetailsScreen(
     recipeId: String,
     onNavigateBack: () -> Unit,
+    source: RecipeSource,
     viewModel: RecipeDetailsViewModel = hiltViewModel(
         creationCallback = { factory: RecipeDetailsViewModel.Factory ->
-            factory.created(recipeId)
+            factory.created(recipeId,source)
         }
     )
 ) {
